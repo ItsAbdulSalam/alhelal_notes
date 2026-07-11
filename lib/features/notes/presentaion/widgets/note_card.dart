@@ -197,6 +197,7 @@ class NoteCard extends StatelessWidget {
                             color: textColor,
                           ),
                         ),
+                        
                       ],
                     ),
                   ),

@@ -43,16 +43,21 @@ class _AddNotePageState extends State<AddNotePage> {
   @override
   Widget build(BuildContext context) {
     const Color primaryColor = Color(0xFF66BB6A);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Add Note',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            color: colorScheme.onSurface,
+          ),
         ),
         backgroundColor: Colors.transparent,
-        foregroundColor: Colors.black,
+        foregroundColor: colorScheme.onSurface,
         elevation: 0,
       ),
       body: Padding(
@@ -63,21 +68,22 @@ class _AddNotePageState extends State<AddNotePage> {
             TextField(
               controller: _titleController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              decoration: InputDecoration(
                 hintText: 'Title',
                 border: InputBorder.none,
                 hintStyle: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey,
+                  color: colorScheme.onSurface.withValues(alpha: 0.35),
                 ),
               ),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1, color: colorScheme.outlineVariant),
             const SizedBox(height: 16),
 
             // حقل المحتوى
@@ -88,12 +94,19 @@ class _AddNotePageState extends State<AddNotePage> {
                 expands: true,
                 textCapitalization: TextCapitalization.sentences,
                 textAlignVertical: TextAlignVertical.top,
-                decoration: const InputDecoration(
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
                   hintText: 'Write your note here...',
                   border: InputBorder.none,
-                  hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
+                  hintStyle: TextStyle(
+                    fontSize: 15,
+                    color: colorScheme.onSurface.withValues(alpha: 0.35),
+                  ),
                 ),
-                style: const TextStyle(fontSize: 15, height: 1.6),
               ),
             ),
             const SizedBox(height: 16),

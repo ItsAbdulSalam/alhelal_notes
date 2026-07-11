@@ -1,11 +1,11 @@
 name: notes_app
 description: "Alhelal Notes - A simple and elegant notes app"
 publish_to: "none"
-version: 1.0.0+3
+version: 1.0.0+5
 
 environment:
   sdk: ^3.11.5
- 
+
 dependencies:
   flutter:
     sdk: flutter
@@ -21,6 +21,7 @@ dependencies:
   flutter_dotenv: ^5.1.0 # ← جديد
   flutter_colorpicker: ^1.1.0
   get_it: ^9.2.1
+  flutter_localization: ^0.4.1
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +32,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/.env # ← جديد
     - assets/icons/icon2.png

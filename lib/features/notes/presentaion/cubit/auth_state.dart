@@ -1,4 +1,3 @@
-
 import 'package:notes_app/features/notes/domain/entities/auth_user.dart';
 
 abstract class AuthState {}
@@ -16,3 +15,6 @@ class AuthError extends AuthState {
   final String message;
   AuthError(this.message);
 }
+
+// ← جديد: تم إرسال reset email
+class AuthPasswordResetSent extends AuthState {}

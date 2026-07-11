@@ -8,6 +8,7 @@ import 'package:notes_app/features/notes/data/repository/auth_repo_imp.dart';
 import 'package:notes_app/features/notes/domain/usecases/get_notes_usecases.dart';
 import 'package:notes_app/features/notes/domain/usecases/add_note_usecase.dart';
 import 'package:notes_app/features/notes/domain/usecases/delete_note_usecase.dart';
+import 'package:notes_app/features/notes/domain/usecases/reset_password_usecase.dart';
 import 'package:notes_app/features/notes/domain/usecases/update_note_usecase.dart';
 import 'package:notes_app/features/notes/domain/usecases/login_usecase.dart';
 import 'package:notes_app/features/notes/domain/usecases/logout_usecase.dart';
@@ -43,6 +44,7 @@ void main() async {
   final loginUseCase = LoginUseCase(authRepo);
   final registerUseCase = RegisterUseCase(authRepo);
   final logoutUseCase = LogoutUseCase(authRepo);
+  final resetPassword = ResetPasswordUseCase(authRepo);
 
   // ── Profile dependencies ────────────────────────────
   final profileDataSource = ProfileRemoteDataSource(client);
@@ -54,6 +56,7 @@ void main() async {
       loginUseCase: loginUseCase,
       registerUseCase: registerUseCase,
       logoutUseCase: logoutUseCase,
+      resetPasswordUseCase: resetPassword, //
       profileDataSource: profileDataSource,
       isLoggedIn: isLoggedIn,
     ),
@@ -64,6 +67,7 @@ class MyApp extends StatelessWidget {
   final LoginUseCase loginUseCase;
   final RegisterUseCase registerUseCase;
   final LogoutUseCase logoutUseCase;
+  final ResetPasswordUseCase resetPasswordUseCase; //
   final ProfileRemoteDataSource profileDataSource;
   final bool isLoggedIn;
 
@@ -72,6 +76,7 @@ class MyApp extends StatelessWidget {
     required this.loginUseCase,
     required this.registerUseCase,
     required this.logoutUseCase,
+    required this.resetPasswordUseCase, //
     required this.profileDataSource,
     required this.isLoggedIn,
   });
@@ -93,6 +98,7 @@ class MyApp extends StatelessWidget {
             loginUseCase: loginUseCase,
             registerUseCase: registerUseCase,
             logoutUseCase: logoutUseCase,
+            resetPasswordUseCase: resetPasswordUseCase, //
           ),
         ),
         BlocProvider(create: (_) => ThemeCubit()),

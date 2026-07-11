@@ -56,6 +56,7 @@ class _NotesPageState extends State<NotesPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    // ignore: unused_local_variable
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -383,7 +384,7 @@ class _NotesPageState extends State<NotesPage> {
                       delegate: SliverChildBuilderDelegate(
                         (ctx, i) {
                           final note = filtered[i];
-                          final color = NoteCard.getColor(i);
+                          final _ = NoteCard.getColor(i);
                           return NoteCard(
                             key: ValueKey(note.id),
                             note: note,
@@ -414,10 +415,12 @@ class _NotesPageState extends State<NotesPage> {
     Navigator.push(
       context,
       PageRouteBuilder(
+        // ignore: unnecessary_underscores
         pageBuilder: (_, animation, __) => NoteDetailsPage(
           note: note,
           cardColor: NoteCard.getColor(index),
         ),
+        // ignore: unnecessary_underscores
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(
             opacity:

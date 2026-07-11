@@ -21,7 +21,6 @@ class _EditNotePageState extends State<EditNotePage> {
   @override
   void initState() {
     super.initState();
-    // نملأ الحقول بالبيانات الحالية للنوت
     _titleController = TextEditingController(text: widget.note.title);
     _contentController = TextEditingController(text: widget.note.content);
   }
@@ -50,16 +49,17 @@ class _EditNotePageState extends State<EditNotePage> {
     setState(() => _isSaving = true);
     await context.read<NotesCubit>().updateNote(widget.note.id, title, content);
     if (mounted) {
-      // ارجع لصفحتين للوصول للقائمة المحدثة
-      Navigator.pop(context); // أغلق EditPage
-      Navigator.pop(context); // أغلق DetailsPage
+      Navigator.pop(context);
+      Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         backgroundColor: widget.cardColor,
         elevation: 0,
@@ -76,7 +76,6 @@ class _EditNotePageState extends State<EditNotePage> {
           ),
         ),
         actions: [
-          // زر الحفظ في الـ AppBar مباشرة للـ UX الأفضل
           TextButton(
             onPressed: _isSaving ? null : _saveChanges,
             child: _isSaving
@@ -107,14 +106,21 @@ class _EditNotePageState extends State<EditNotePage> {
             TextField(
               controller: _titleController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              decoration: InputDecoration(
                 labelText: 'Title',
-                border: OutlineInputBorder(),
-                focusedBorder: OutlineInputBorder(
+                labelStyle: TextStyle(
+                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+                border: const OutlineInputBorder(),
+                focusedBorder: const OutlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFF66BB6A), width: 2),
                 ),
               ),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
 
@@ -126,15 +132,22 @@ class _EditNotePageState extends State<EditNotePage> {
                 expands: true,
                 textCapitalization: TextCapitalization.sentences,
                 textAlignVertical: TextAlignVertical.top,
-                decoration: const InputDecoration(
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
                   labelText: 'Content',
+                  labelStyle: TextStyle(
+                    color: colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
                   alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
-                  focusedBorder: OutlineInputBorder(
+                  border: const OutlineInputBorder(),
+                  focusedBorder: const OutlineInputBorder(
                     borderSide: BorderSide(color: Color(0xFF66BB6A), width: 2),
                   ),
                 ),
-                style: const TextStyle(fontSize: 15, height: 1.6),
               ),
             ),
           ],
