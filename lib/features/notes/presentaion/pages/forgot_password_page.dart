@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/auth_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/auth_state.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -43,6 +44,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF66BB6A);
     const darkGreen = Color(0xFF43A047);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
@@ -71,16 +73,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Check your email',
-                    style: TextStyle(
+                  Text(
+                    l10n.checkYourEmail,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'We sent a password reset link to\n${_emailController.text.trim()}',
+                    l10n.weSentResetLink(_emailController.text.trim()),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -93,8 +95,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pop(context); // أغلق dialog
-                        Navigator.pop(context); // ارجع لـ Login
+                        Navigator.pop(context); // إغلاق dialog
+                        Navigator.pop(context); // الرجوع إلى Login
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: darkGreen,
@@ -103,9 +105,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Back to Sign In',
-                        style: TextStyle(color: Colors.white),
+                      child: Text(
+                        l10n.backToSignIn,
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ),
                   ),
@@ -144,9 +146,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
               child: Column(
                 children: [
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 16, bottom: 12),
+                      padding: const EdgeInsetsDirectional.only(start: 16, bottom: 12),
                       child: GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Container(
@@ -228,9 +230,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Forgot password?',
-                          style: TextStyle(
+                        Text(
+                          l10n.forgotPassword,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1A1A),
@@ -238,7 +240,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Enter your email and we\'ll send you a reset link',
+                          l10n.forgotPasswordSubtitle,
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.grey[600],
@@ -249,7 +251,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
 
                         // Email Field
                         Text(
-                          'EMAIL',
+                          l10n.emailLabel,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -262,7 +264,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            hintText: 'your@email.com',
+                            hintText: l10n.emailHint,
                             hintStyle: TextStyle(
                               color: Colors.grey[400],
                               fontSize: 14,
@@ -316,11 +318,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
                                             SnackBar(
-                                              content: const Text(
-                                                  'Please enter your email'),
+                                              content: Text(l10n.enterYourEmail),
                                               backgroundColor: Colors.redAccent,
-                                              behavior:
-                                                  SnackBarBehavior.floating,
+                                              behavior: SnackBarBehavior.floating,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadius.circular(12),
@@ -351,9 +351,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                                           strokeWidth: 2.5,
                                         ),
                                       )
-                                    : const Text(
-                                        'Send Reset Link',
-                                        style: TextStyle(
+                                    : Text(
+                                        l10n.sendResetLink,
+                                        style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,

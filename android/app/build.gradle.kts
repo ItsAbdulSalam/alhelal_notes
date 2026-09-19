@@ -29,6 +29,7 @@ android {
 
     defaultConfig {
         applicationId = "com.alhelal.notes"
+        // تم التحديد إلى 21 لمتطلبات speech_to_text
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -5,6 +5,7 @@ import 'package:notes_app/features/notes/presentaion/cubit/notes_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/notes_state.dart';
 import 'package:notes_app/features/notes/presentaion/pages/note_details_page.dart';
 import 'package:notes_app/features/notes/presentaion/widgets/note_card.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -27,21 +28,24 @@ class _SearchPageState extends State<SearchPage> {
     if (_query.isEmpty) return [];
     final q = _query.toLowerCase();
     return notes
-        .where((n) =>
-            n.title.toLowerCase().contains(q) ||
-            n.content.toLowerCase().contains(q))
+        .where(
+          (n) =>
+              n.title.toLowerCase().contains(q) ||
+              n.content.toLowerCase().contains(q),
+        )
         .toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Search',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+        title: Text(
+          l10n.searchTab,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
@@ -57,19 +61,23 @@ class _SearchPageState extends State<SearchPage> {
               onChanged: (v) => setState(() => _query = v),
               style: const TextStyle(fontSize: 14),
               decoration: InputDecoration(
-                hintText: 'Search notes...',
+                hintText: l10n.searchNotes,
                 hintStyle: TextStyle(
-                    color: colorScheme.onSurface.withValues(alpha: 0.4),
-                    fontSize: 14),
-                prefixIcon: Icon(Icons.search_rounded,
-                    color: colorScheme.onSurface.withValues(alpha: 0.4),
-                    size: 20),
+                  color: colorScheme.onSurface.withValues(alpha: 0.4),
+                  fontSize: 14,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: colorScheme.onSurface.withValues(alpha: 0.4),
+                  size: 20,
+                ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.close_rounded,
-                            color:
-                                colorScheme.onSurface.withValues(alpha: 0.4),
-                            size: 18),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: colorScheme.onSurface.withValues(alpha: 0.4),
+                          size: 18,
+                        ),
                         onPressed: () {
                           _controller.clear();
                           setState(() => _query = '');
@@ -81,17 +89,23 @@ class _SearchPageState extends State<SearchPage> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
-                      color: colorScheme.outlineVariant, width: 0.5),
+                    color: colorScheme.outlineVariant,
+                    width: 0.5,
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
-                      color: colorScheme.outlineVariant, width: 0.5),
+                    color: colorScheme.outlineVariant,
+                    width: 0.5,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      BorderSide(color: colorScheme.primary, width: 1.5),
+                  borderSide: BorderSide(
+                    color: colorScheme.primary,
+                    width: 1.5,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
@@ -105,7 +119,8 @@ class _SearchPageState extends State<SearchPage> {
                 if (state is! NotesLoaded) {
                   return Center(
                     child: CircularProgressIndicator(
-                        color: colorScheme.primary),
+                      color: colorScheme.primary,
+                    ),
                   );
                 }
 
@@ -117,17 +132,20 @@ class _SearchPageState extends State<SearchPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.search_rounded,
-                            size: 56,
-                            color: colorScheme.onSurface
-                                .withValues(alpha: 0.2)),
+                        Icon(
+                          Icons.search_rounded,
+                          size: 56,
+                          color: colorScheme.onSurface.withValues(alpha: 0.2),
+                        ),
                         const SizedBox(height: 10),
                         Text(
-                          'Start typing to search...',
+                          l10n.searchPlaceholder,
                           style: TextStyle(
-                              fontSize: 14,
-                              color: colorScheme.onSurface
-                                  .withValues(alpha: 0.35)),
+                            fontSize: 14,
+                            color: colorScheme.onSurface.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -140,17 +158,20 @@ class _SearchPageState extends State<SearchPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.search_off_rounded,
-                            size: 56,
-                            color: colorScheme.onSurface
-                                .withValues(alpha: 0.2)),
+                        Icon(
+                          Icons.search_off_rounded,
+                          size: 56,
+                          color: colorScheme.onSurface.withValues(alpha: 0.2),
+                        ),
                         const SizedBox(height: 10),
                         Text(
-                          'No results for "$_query"',
+                          '${l10n.noResults} "$_query"',
                           style: TextStyle(
-                              fontSize: 14,
-                              color: colorScheme.onSurface
-                                  .withValues(alpha: 0.35)),
+                            fontSize: 14,
+                            color: colorScheme.onSurface.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -164,20 +185,18 @@ class _SearchPageState extends State<SearchPage> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 0, 0, 8),
                       child: Text(
-                        'RESULTS  •  ${results.length}',
+                        '${l10n.resultsLabel}  •  ${results.length}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color:
-                              colorScheme.onSurface.withValues(alpha: 0.4),
+                          color: colorScheme.onSurface.withValues(alpha: 0.4),
                           letterSpacing: 0.8,
                         ),
                       ),
                     ),
                     Expanded(
                       child: ListView.builder(
-                        padding:
-                            const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
                         physics: const BouncingScrollPhysics(),
                         itemCount: results.length,
                         itemBuilder: (context, index) {
@@ -191,7 +210,9 @@ class _SearchPageState extends State<SearchPage> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) => NoteDetailsPage(
-                                    note: note, cardColor: color),
+                                  note: note,
+                                  cardColor: color,
+                                ),
                               ),
                             ),
                           );
@@ -234,8 +255,9 @@ class _SearchResultTile extends StatelessWidget {
           color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-              width: 0.5),
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+            width: 0.5,
+          ),
         ),
         child: Row(
           children: [
@@ -264,8 +286,9 @@ class _SearchResultTile extends StatelessWidget {
                     text: note.content,
                     query: query,
                     style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurface.withValues(alpha: 0.5)),
+                      fontSize: 12,
+                      color: colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
                     highlightColor: colorScheme.primary.withValues(alpha: 0.2),
                     maxLines: 1,
                   ),
@@ -298,8 +321,12 @@ class _HighlightedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (query.isEmpty) {
-      return Text(text, style: style, maxLines: maxLines,
-          overflow: maxLines != null ? TextOverflow.ellipsis : null);
+      return Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: maxLines != null ? TextOverflow.ellipsis : null,
+      );
     }
 
     final lowerText = text.toLowerCase();
@@ -316,13 +343,15 @@ class _HighlightedText extends StatelessWidget {
       if (index > start) {
         spans.add(TextSpan(text: text.substring(start, index)));
       }
-      spans.add(TextSpan(
-        text: text.substring(index, index + query.length),
-        style: style.copyWith(
-          backgroundColor: highlightColor,
-          fontWeight: FontWeight.bold,
+      spans.add(
+        TextSpan(
+          text: text.substring(index, index + query.length),
+          style: style.copyWith(
+            backgroundColor: highlightColor,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ));
+      );
       start = index + query.length;
     }
 

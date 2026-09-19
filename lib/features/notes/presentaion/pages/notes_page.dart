@@ -7,6 +7,7 @@ import 'package:notes_app/features/notes/presentaion/cubit/notes_state.dart';
 import 'package:notes_app/features/notes/presentaion/pages/add_note_page.dart';
 import 'package:notes_app/features/notes/presentaion/pages/note_details_page.dart';
 import 'package:notes_app/features/notes/presentaion/widgets/note_card.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class NotesPage extends StatefulWidget {
   const NotesPage({super.key});
@@ -30,22 +31,23 @@ class _NotesPageState extends State<NotesPage> {
     if (_searchQuery.isEmpty) return notes;
     final q = _searchQuery.toLowerCase();
     return notes
-        .where((n) =>
-            n.title.toLowerCase().contains(q) ||
-            n.content.toLowerCase().contains(q))
+        .where(
+          (n) =>
+              n.title.toLowerCase().contains(q) ||
+              n.content.toLowerCase().contains(q),
+        )
         .toList();
   }
 
-  String _getGreeting() {
+  String _getGreeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return l10n.goodMorning;
+    if (hour < 17) return l10n.goodAfternoon;
+    return l10n.goodEvening;
   }
 
   String _getFirstName() {
-    final email =
-        Supabase.instance.client.auth.currentUser?.email ?? '';
+    final email = Supabase.instance.client.auth.currentUser?.email ?? '';
     if (email.isEmpty) return '';
     final name = email.split('@').first;
     final parts = name.split(RegExp(r'[._-]'));
@@ -56,16 +58,14 @@ class _NotesPageState extends State<NotesPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    // ignore: unused_local_variable
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: BlocBuilder<NotesCubit, NotesState>(
         buildWhen: (p, c) =>
             c is NotesLoading || c is NotesLoaded || c is NotesError,
         builder: (context, state) {
-          final totalNotes =
-              state is NotesLoaded ? state.notes.length : 0;
+          final totalNotes = state is NotesLoaded ? state.notes.length : 0;
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
@@ -86,11 +86,12 @@ class _NotesPageState extends State<NotesPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _getGreeting(),
+                                  _getGreeting(l10n),
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: colorScheme.onSurface
-                                        .withValues(alpha: 0.5),
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.5,
+                                    ),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -102,7 +103,7 @@ class _NotesPageState extends State<NotesPage> {
                                   children: [
                                     Text(
                                       _getFirstName().isEmpty
-                                          ? 'My Notes'
+                                          ? l10n.myNotes
                                           : _getFirstName(),
                                       style: TextStyle(
                                         fontSize: 28,
@@ -115,12 +116,16 @@ class _NotesPageState extends State<NotesPage> {
                                       const SizedBox(width: 8),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 2),
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: colorScheme.primary
-                                              .withValues(alpha: 0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(20),
+                                          color: colorScheme.primary.withValues(
+                                            alpha: 0.12,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
                                         ),
                                         child: Text(
                                           '$totalNotes',
@@ -173,21 +178,25 @@ class _NotesPageState extends State<NotesPage> {
                         onChanged: (v) => setState(() => _searchQuery = v),
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
-                          hintText: 'Search notes...',
+                          hintText: l10n.searchNotes,
                           hintStyle: TextStyle(
-                              color: colorScheme.onSurface
-                                  .withValues(alpha: 0.4),
-                              fontSize: 14),
-                          prefixIcon: Icon(Icons.search_rounded,
-                              color: colorScheme.onSurface
-                                  .withValues(alpha: 0.4),
-                              size: 20),
+                            color: colorScheme.onSurface.withValues(alpha: 0.4),
+                            fontSize: 14,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: colorScheme.onSurface.withValues(alpha: 0.4),
+                            size: 20,
+                          ),
                           suffixIcon: _searchQuery.isNotEmpty
                               ? IconButton(
-                                  icon: Icon(Icons.close_rounded,
-                                      color: colorScheme.onSurface
-                                          .withValues(alpha: 0.4),
-                                      size: 18),
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                    size: 18,
+                                  ),
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() => _searchQuery = '');
@@ -199,22 +208,27 @@ class _NotesPageState extends State<NotesPage> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide(
-                                color: colorScheme.outlineVariant,
-                                width: 0.5),
+                              color: colorScheme.outlineVariant,
+                              width: 0.5,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide(
-                                color: colorScheme.outlineVariant,
-                                width: 0.5),
+                              color: colorScheme.outlineVariant,
+                              width: 0.5,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide(
-                                color: colorScheme.primary, width: 1.5),
+                              color: colorScheme.primary,
+                              width: 1.5,
+                            ),
                           ),
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                          ),
                         ),
                       ),
 
@@ -229,7 +243,8 @@ class _NotesPageState extends State<NotesPage> {
                 SliverFillRemaining(
                   child: Center(
                     child: CircularProgressIndicator(
-                        color: colorScheme.primary),
+                      color: colorScheme.primary,
+                    ),
                   ),
                 )
               else if (state is NotesError)
@@ -240,13 +255,20 @@ class _NotesPageState extends State<NotesPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.error_outline,
-                              color: colorScheme.error, size: 48),
+                          Icon(
+                            Icons.error_outline,
+                            color: colorScheme.error,
+                            size: 48,
+                          ),
                           const SizedBox(height: 12),
-                          Text(state.message,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: colorScheme.error, fontSize: 14)),
+                          Text(
+                            state.message,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colorScheme.error,
+                              fontSize: 14,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -255,107 +277,119 @@ class _NotesPageState extends State<NotesPage> {
               else if (state is NotesLoaded) ...[
                 // Section label
                 SliverToBoxAdapter(
-                  child: Builder(builder: (context) {
-                    final filtered = _filterNotes(state.notes);
-                    if (state.notes.isEmpty || filtered.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                      child: Text(
-                        _searchQuery.isEmpty
-                            ? 'ALL NOTES  •  ${state.notes.length}'
-                            : 'RESULTS  •  ${filtered.length}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: colorScheme.onSurface
-                              .withValues(alpha: 0.4),
-                          letterSpacing: 0.8,
+                  child: Builder(
+                    builder: (context) {
+                      final filtered = _filterNotes(state.notes);
+                      if (state.notes.isEmpty || filtered.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                        child: Text(
+                          _searchQuery.isEmpty
+                              ? '${l10n.allNotes}  •  ${state.notes.length}'
+                              : '${l10n.resultsLabel}  •  ${filtered.length}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface.withValues(alpha: 0.4),
+                            letterSpacing: 0.8,
+                          ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
                 ),
 
                 // Notes content
-                Builder(builder: (context) {
-                  final filtered = _filterNotes(state.notes);
+                Builder(
+                  builder: (context) {
+                    final filtered = _filterNotes(state.notes);
 
-                  if (state.notes.isEmpty) {
-                    return SliverFillRemaining(
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 80,
-                              height: 80,
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary
-                                    .withValues(alpha: 0.08),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(Icons.note_add_outlined,
+                    if (state.notes.isEmpty) {
+                      return SliverFillRemaining(
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 80,
+                                height: 80,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.08,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.note_add_outlined,
                                   size: 38,
-                                  color: colorScheme.primary
-                                      .withValues(alpha: 0.5)),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'No notes yet',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface
-                                    .withValues(alpha: 0.5),
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Tap + to create your first note',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: colorScheme.onSurface
-                                    .withValues(alpha: 0.35),
+                              const SizedBox(height: 16),
+                              Text(
+                                l10n.noNotesYet,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.tapToCreate,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  }
+                      );
+                    }
 
-                  if (filtered.isEmpty) {
-                    return SliverFillRemaining(
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.search_off_rounded,
+                    if (filtered.isEmpty) {
+                      return SliverFillRemaining(
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.search_off_rounded,
                                 size: 56,
-                                color: colorScheme.onSurface
-                                    .withValues(alpha: 0.2)),
-                            const SizedBox(height: 10),
-                            Text(
-                              'No results for "$_searchQuery"',
-                              style: TextStyle(
+                                color: colorScheme.onSurface.withValues(
+                                  alpha: 0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                '${l10n.noResults} "$_searchQuery"',
+                                style: TextStyle(
                                   fontSize: 14,
-                                  color: colorScheme.onSurface
-                                      .withValues(alpha: 0.35)),
-                            ),
-                          ],
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  }
+                      );
+                    }
 
-                  if (_isListView) {
-                    return SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (ctx, i) {
+                    if (_isListView) {
+                      return SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate((ctx, i) {
                             final note = filtered[i];
                             final color = NoteCard.getColor(i);
                             return _NoteListTile(
@@ -364,25 +398,22 @@ class _NotesPageState extends State<NotesPage> {
                               color: color,
                               onTap: () => _openNote(ctx, note, i),
                             );
-                          },
-                          childCount: filtered.length,
+                          }, childCount: filtered.length),
                         ),
-                      ),
-                    );
-                  }
+                      );
+                    }
 
-                  return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 110),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.82,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (ctx, i) {
+                    return SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 110),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 0.82,
+                            ),
+                        delegate: SliverChildBuilderDelegate((ctx, i) {
                           final note = filtered[i];
                           final _ = NoteCard.getColor(i);
                           return NoteCard(
@@ -391,12 +422,11 @@ class _NotesPageState extends State<NotesPage> {
                             index: i,
                             onTap: () => _openNote(ctx, note, i),
                           );
-                        },
-                        childCount: filtered.length,
+                        }, childCount: filtered.length),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
               ],
             ],
           );
@@ -415,16 +445,11 @@ class _NotesPageState extends State<NotesPage> {
     Navigator.push(
       context,
       PageRouteBuilder(
-        // ignore: unnecessary_underscores
-        pageBuilder: (_, animation, __) => NoteDetailsPage(
-          note: note,
-          cardColor: NoteCard.getColor(index),
-        ),
-        // ignore: unnecessary_underscores
-        transitionsBuilder: (_, animation, __, child) {
+        pageBuilder: (_, animation, _) =>
+            NoteDetailsPage(note: note, cardColor: NoteCard.getColor(index)),
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
-            opacity:
-                CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
             child: child,
           );
         },
@@ -489,19 +514,20 @@ class _NoteListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 9),
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color:
-                  colorScheme.outlineVariant.withValues(alpha: 0.5),
-              width: 0.5),
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+            width: 0.5,
+          ),
         ),
         child: Row(
           children: [
@@ -514,9 +540,10 @@ class _NoteListTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 boxShadow: [
                   BoxShadow(
-                      color: color.withValues(alpha: 0.4),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2))
+                    color: color.withValues(alpha: 0.4),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
             ),
@@ -539,9 +566,9 @@ class _NoteListTile extends StatelessWidget {
                   Text(
                     note.content,
                     style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurface
-                            .withValues(alpha: 0.5)),
+                      fontSize: 12,
+                      color: colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -553,17 +580,18 @@ class _NoteListTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  _shortDate(note.createdAt),
+                  _shortDate(note.createdAt, l10n),
                   style: TextStyle(
-                      fontSize: 10,
-                      color: colorScheme.onSurface
-                          .withValues(alpha: 0.4)),
+                    fontSize: 10,
+                    color: colorScheme.onSurface.withValues(alpha: 0.4),
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Icon(Icons.chevron_right,
-                    size: 16,
-                    color:
-                        colorScheme.onSurface.withValues(alpha: 0.25)),
+                Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: colorScheme.onSurface.withValues(alpha: 0.25),
+                ),
               ],
             ),
           ],
@@ -572,11 +600,18 @@ class _NoteListTile extends StatelessWidget {
     );
   }
 
-  String _shortDate(DateTime date) {
+  String _shortDate(DateTime date, AppLocalizations l10n) {
     final now = DateTime.now();
-    if (date.day == now.day && date.month == now.month) return 'Today';
-    if (date.day == now.day - 1 && date.month == now.month) {
-      return 'Yesterday';
+    if (date.day == now.day &&
+        date.month == now.month &&
+        date.year == now.year) {
+      return l10n.today;
+    }
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (date.day == yesterday.day &&
+        date.month == yesterday.month &&
+        date.year == yesterday.year) {
+      return l10n.yesterday;
     }
     return '${date.day}/${date.month}';
   }
@@ -599,9 +634,13 @@ class _AnimatedFABState extends State<_AnimatedFAB>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 150));
-    _scale = Tween(begin: 1.0, end: 0.88)
-        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeIn));
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+    );
+    _scale = Tween(
+      begin: 1.0,
+      end: 0.88,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeIn));
   }
 
   @override
@@ -627,7 +666,10 @@ class _AnimatedFABState extends State<_AnimatedFAB>
           height: 58,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [colorScheme.primary, colorScheme.primary.withValues(alpha: 0.75)],
+              colors: [
+                colorScheme.primary,
+                colorScheme.primary.withValues(alpha: 0.75),
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -640,8 +682,7 @@ class _AnimatedFABState extends State<_AnimatedFAB>
               ),
             ],
           ),
-          child: const Icon(Icons.add_rounded,
-              color: Colors.white, size: 28),
+          child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
         ),
       ),
     );

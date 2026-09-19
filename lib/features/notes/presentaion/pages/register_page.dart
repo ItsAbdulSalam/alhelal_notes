@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/auth_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/auth_state.dart';
 import 'package:notes_app/features/notes/presentaion/pages/main_page.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -49,6 +50,7 @@ class _RegisterPageState extends State<RegisterPage>
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF66BB6A);
     const darkGreen = Color(0xFF43A047);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
@@ -90,9 +92,9 @@ class _RegisterPageState extends State<RegisterPage>
                 children: [
                   // زر الرجوع
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 16, bottom: 12),
+                      padding: const EdgeInsetsDirectional.only(start: 16, bottom: 12),
                       child: GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Container(
@@ -178,9 +180,9 @@ class _RegisterPageState extends State<RegisterPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Create account',
-                          style: TextStyle(
+                        Text(
+                          l10n.createAccount,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1A1A),
@@ -188,7 +190,7 @@ class _RegisterPageState extends State<RegisterPage>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Start organizing your notes today',
+                          l10n.startOrganizingSubtitle,
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.grey[600],
@@ -196,18 +198,21 @@ class _RegisterPageState extends State<RegisterPage>
                         ),
                         const SizedBox(height: 24),
 
+                        // ── Email ─────────────────────
                         _buildTextField(
                           controller: _emailController,
-                          label: 'Email',
-                          hint: 'your@email.com',
+                          label: l10n.emailLabel,
+                          hint: l10n.emailHint,
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                         ),
                         const SizedBox(height: 14),
+
+                        // ── Password ──────────────────
                         _buildTextField(
                           controller: _passwordController,
-                          label: 'Password',
-                          hint: 'At least 6 characters',
+                          label: l10n.passwordLabel,
+                          hint: l10n.atLeast6Chars,
                           icon: Icons.lock_outline_rounded,
                           obscureText: _obscurePassword,
                           suffixIcon: IconButton(
@@ -224,10 +229,12 @@ class _RegisterPageState extends State<RegisterPage>
                           ),
                         ),
                         const SizedBox(height: 14),
+
+                        // ── Confirm Password ──────────
                         _buildTextField(
                           controller: _confirmPasswordController,
-                          label: 'Confirm Password',
-                          hint: 'Re-enter your password',
+                          label: l10n.confirmPasswordLabel,
+                          hint: l10n.reEnterPassword,
                           icon: Icons.lock_outline_rounded,
                           obscureText: _obscurePassword,
                         ),
@@ -246,28 +253,22 @@ class _RegisterPageState extends State<RegisterPage>
                                     : () {
                                         if (_passwordController.text !=
                                             _confirmPasswordController.text) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
+                                          ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
-                                              content: const Text(
-                                                'Passwords do not match',
-                                              ),
+                                              content: Text(l10n.passwordsDoNotMatch),
                                               backgroundColor: Colors.redAccent,
-                                              behavior:
-                                                  SnackBarBehavior.floating,
+                                              behavior: SnackBarBehavior.floating,
                                               shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
+                                                borderRadius: BorderRadius.circular(12),
                                               ),
                                             ),
                                           );
                                           return;
                                         }
                                         context.read<AuthCubit>().register(
-                                          _emailController.text.trim(),
-                                          _passwordController.text.trim(),
-                                        );
+                                              _emailController.text.trim(),
+                                              _passwordController.text.trim(),
+                                            );
                                       },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: darkGreen,
@@ -288,9 +289,9 @@ class _RegisterPageState extends State<RegisterPage>
                                           strokeWidth: 2.5,
                                         ),
                                       )
-                                    : const Text(
-                                        'Create Account',
-                                        style: TextStyle(
+                                    : Text(
+                                        l10n.createAccount,
+                                        style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
@@ -304,7 +305,7 @@ class _RegisterPageState extends State<RegisterPage>
 
                         // Terms
                         Text(
-                          'By creating an account, you agree to our Terms of Service and Privacy Policy',
+                          l10n.termsNotice,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11,

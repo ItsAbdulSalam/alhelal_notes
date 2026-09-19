@@ -5,6 +5,7 @@ import 'package:notes_app/features/notes/presentaion/cubit/auth_state.dart';
 import 'package:notes_app/features/notes/presentaion/pages/forgot_password_page.dart';
 import 'package:notes_app/features/notes/presentaion/pages/main_page.dart';
 import 'package:notes_app/features/notes/presentaion/pages/register_page.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -49,6 +50,7 @@ class _LoginPageState extends State<LoginPage>
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF66BB6A);
     const darkGreen = Color(0xFF43A047);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
@@ -150,9 +152,9 @@ class _LoginPageState extends State<LoginPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Welcome back!',
-                          style: TextStyle(
+                        Text(
+                          l10n.welcomeBack,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1A1A),
@@ -160,7 +162,7 @@ class _LoginPageState extends State<LoginPage>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Sign in to access your notes',
+                          l10n.signInSubtitle,
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.grey[600],
@@ -171,8 +173,8 @@ class _LoginPageState extends State<LoginPage>
                         // ── Email ─────────────────────
                         _buildTextField(
                           controller: _emailController,
-                          label: 'Email',
-                          hint: 'your@email.com',
+                          label: l10n.emailLabel,
+                          hint: l10n.emailHint,
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                         ),
@@ -181,7 +183,7 @@ class _LoginPageState extends State<LoginPage>
                         // ── Password ──────────────────
                         _buildTextField(
                           controller: _passwordController,
-                          label: 'Password',
+                          label: l10n.passwordLabel,
                           hint: '••••••••',
                           icon: Icons.lock_outline_rounded,
                           obscureText: _obscurePassword,
@@ -211,9 +213,9 @@ class _LoginPageState extends State<LoginPage>
                                 onPressed: isLoading
                                     ? null
                                     : () => context.read<AuthCubit>().login(
-                                        _emailController.text.trim(),
-                                        _passwordController.text.trim(),
-                                      ),
+                                          _emailController.text.trim(),
+                                          _passwordController.text.trim(),
+                                        ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: darkGreen,
                                   disabledBackgroundColor: darkGreen.withValues(
@@ -233,9 +235,9 @@ class _LoginPageState extends State<LoginPage>
                                           strokeWidth: 2.5,
                                         ),
                                       )
-                                    : const Text(
-                                        'Sign In',
-                                        style: TextStyle(
+                                    : Text(
+                                        l10n.signInButton,
+                                        style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
@@ -247,7 +249,6 @@ class _LoginPageState extends State<LoginPage>
                         ),
 
                         // ── Forgot Password ───────────
-                        // الخيار 2: بين Sign In و Google
                         const SizedBox(height: 12),
                         Center(
                           child: GestureDetector(
@@ -257,9 +258,9 @@ class _LoginPageState extends State<LoginPage>
                                 builder: (_) => const ForgotPasswordPage(),
                               ),
                             ),
-                            child: const Text(
-                              'Forgot your password?',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.forgotPassword,
+                              style: const TextStyle(
                                 color: Color(0xFF43A047),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -283,7 +284,7 @@ class _LoginPageState extends State<LoginPage>
                                 horizontal: 12,
                               ),
                               child: Text(
-                                'or',
+                                l10n.orDivider,
                                 style: TextStyle(
                                   color: Colors.grey[500],
                                   fontSize: 13,
@@ -304,7 +305,7 @@ class _LoginPageState extends State<LoginPage>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "Don't have an account? ",
+                              "${l10n.dontHaveAccount} ",
                               style: TextStyle(
                                 color: Colors.grey[600],
                                 fontSize: 14,
@@ -317,9 +318,9 @@ class _LoginPageState extends State<LoginPage>
                                   builder: (_) => const RegisterPage(),
                                 ),
                               ),
-                              child: const Text(
-                                'Sign Up',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.signUp,
+                                style: const TextStyle(
                                   color: Color(0xFF43A047),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,

@@ -3,25 +3,41 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:notes_app/features/notes/presentaion/cubit/auth_cubit.dart';
+import 'package:notes_app/features/notes/presentaion/cubit/locale_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/notes_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/profile_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/themecubit.dart';
 import 'package:notes_app/features/notes/presentaion/pages/login_page.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  String _getCurrentLanguageName(String code) {
+    switch (code) {
+      case 'ar':
+        return 'العربية';
+      case 'tr':
+        return 'Türkçe';
+      case 'en':
+      default:
+        return 'English';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = context.watch<ThemeCubit>().isDark;
+    final currentLocale = context.watch<LocaleCubit>().state;
     final colorScheme = Theme.of(context).colorScheme;
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+        title: Text(
+          l10n.settingsTab,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
@@ -42,19 +58,18 @@ class SettingsPage extends StatelessWidget {
                   children: [
                     // PREFERENCES
                     Expanded(
-                      flex: 2, // dark mode + language = صفين
+                      flex: 2,
                       child: _SettingsCard(
                         children: [
                           Expanded(
                             child: _SettingsTile(
                               icon: Icons.dark_mode_outlined,
                               iconColor: const Color(0xFF5C6BC0),
-                              title: 'Dark Mode',
+                              title: l10n.darkMode,
                               trailing: Switch.adaptive(
                                 value: isDark,
                                 onChanged: (_) =>
                                     context.read<ThemeCubit>().toggleTheme(),
-                                // ignore: deprecated_member_use
                                 activeColor: colorScheme.primary,
                               ),
                             ),
@@ -64,8 +79,10 @@ class SettingsPage extends StatelessWidget {
                             child: _SettingsTile(
                               icon: Icons.language_outlined,
                               iconColor: const Color(0xFF26C6DA),
-                              title: 'Language',
-                              subtitle: 'English',
+                              title: l10n.language,
+                              subtitle: _getCurrentLanguageName(
+                                currentLocale.languageCode,
+                              ),
                               trailing: Icon(
                                 Icons.chevron_right,
                                 color: colorScheme.onSurface.withValues(
@@ -91,8 +108,8 @@ class SettingsPage extends StatelessWidget {
                             child: _SettingsTile(
                               icon: Icons.delete_sweep_outlined,
                               iconColor: const Color(0xFFEF5350),
-                              title: 'Clear All Notes',
-                              subtitle: 'Permanently delete all notes',
+                              title: l10n.clearAllNotes,
+                              subtitle: l10n.clearNotesSubtitle,
                               trailing: Icon(
                                 Icons.chevron_right,
                                 color: colorScheme.onSurface.withValues(
@@ -118,8 +135,8 @@ class SettingsPage extends StatelessWidget {
                             child: _SettingsTile(
                               icon: Icons.info_outline_rounded,
                               iconColor: const Color(0xFF5C6BC0),
-                              title: 'About',
-                              subtitle: 'Notes App v1.0.0',
+                              title: l10n.about,
+                              subtitle: 'Alhelal Notes v1.0.0',
                               trailing: Icon(
                                 Icons.chevron_right,
                                 color: colorScheme.onSurface.withValues(
@@ -135,7 +152,7 @@ class SettingsPage extends StatelessWidget {
                             child: _SettingsTile(
                               icon: Icons.star_outline_rounded,
                               iconColor: const Color(0xFFFFCA28),
-                              title: 'Rate the App',
+                              title: l10n.rateApp,
                               trailing: Icon(
                                 Icons.chevron_right,
                                 color: colorScheme.onSurface.withValues(
@@ -161,7 +178,7 @@ class SettingsPage extends StatelessWidget {
                             child: _SettingsTile(
                               icon: Icons.logout_rounded,
                               iconColor: const Color(0xFFEF5350),
-                              title: 'Sign Out',
+                              title: l10n.signOut,
                               titleColor: const Color(0xFFEF5350),
                               trailing: Icon(
                                 Icons.chevron_right,
@@ -187,13 +204,15 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showSignOutDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authCubit = context.read<AuthCubit>();
     showDialog(
       context: context,
       builder: (_) => _ConfirmDialog(
-        title: 'Sign Out',
-        content: 'Are you sure you want to sign out?',
-        confirmLabel: 'Sign Out',
+        title: l10n.signOut,
+        content: l10n.signOutConfirmMessage,
+        cancelLabel: l10n.cancel,
+        confirmLabel: l10n.signOut,
         confirmColor: const Color(0xFFEF5350),
         onConfirm: () async {
           await authCubit.logout();
@@ -209,21 +228,22 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showClearDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final notesCubit = context.read<NotesCubit>();
     showDialog(
       context: context,
       builder: (_) => _ConfirmDialog(
-        title: 'Clear All Notes',
-        content:
-            'This will permanently delete all your notes. This action cannot be undone.',
-        confirmLabel: 'Delete All',
+        title: l10n.clearAllNotes,
+        content: l10n.clearAllNotesConfirmMessage,
+        cancelLabel: l10n.cancel,
+        confirmLabel: l10n.deleteAll,
         confirmColor: const Color(0xFFEF5350),
         onConfirm: () async {
           await notesCubit.clearAllNotes();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('All notes deleted'),
+                content: Text(l10n.allNotesDeleted),
                 backgroundColor: Colors.red[400],
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -238,9 +258,10 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showAboutDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showAboutDialog(
       context: context,
-      applicationName: 'Notes App',
+      applicationName: l10n.appName,
       applicationVersion: '1.0.0',
       applicationIcon: Container(
         width: 48,
@@ -257,13 +278,12 @@ class SettingsPage extends StatelessWidget {
           size: 26,
         ),
       ),
-      children: const [
-        Text('A clean and fast notes app built with Flutter & Supabase.'),
-      ],
+      children: [Text(l10n.aboutAppDescription)],
     );
   }
 
   void _showRateDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     int selected = 0;
     showDialog(
       context: context,
@@ -272,14 +292,14 @@ class SettingsPage extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          title: const Text(
-            'Rate the App',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          title: Text(
+            l10n.rateApp,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('How would you rate your experience?'),
+              Text(l10n.rateExperience),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -303,7 +323,10 @@ class SettingsPage extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+              child: Text(
+                l10n.cancel,
+                style: TextStyle(color: Colors.grey[600]),
+              ),
             ),
             ElevatedButton(
               onPressed: selected == 0
@@ -312,9 +335,7 @@ class SettingsPage extends StatelessWidget {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
-                            'Thanks for your $selected-star rating! ⭐',
-                          ),
+                          content: Text(l10n.rateThanks),
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -329,7 +350,7 @@ class SettingsPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text('Submit'),
+              child: Text(l10n.rateSubmit),
             ),
           ],
         ),
@@ -338,12 +359,15 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showLanguageSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCubit = context.read<LocaleCubit>();
+
     const languages = [
-      ('English', '🇺🇸'),
-      ('العربية', '🇸🇦'),
-      ('Türkçe', '🇹🇷'),
-      ('Français', '🇫🇷'),
+      ('English', '🇺🇸', 'en'),
+      ('العربية', '🇸🇦', 'ar'),
+      ('Türkçe', '🇹🇷', 'tr'),
     ];
+
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -363,18 +387,24 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                'Select Language',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                l10n.selectLanguage,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
             ),
             ...languages.map(
               (lang) => ListTile(
                 leading: Text(lang.$2, style: const TextStyle(fontSize: 22)),
                 title: Text(lang.$1),
-                onTap: () => Navigator.pop(context),
+                onTap: () {
+                  localeCubit.changeLocale(lang.$3);
+                  Navigator.pop(context);
+                },
               ),
             ),
           ],
@@ -404,6 +434,7 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -495,9 +526,9 @@ class _ProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Notes App',
-                  style: TextStyle(
+                Text(
+                  l10n.appName,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -538,7 +569,6 @@ class _InitialsWidget extends StatelessWidget {
   }
 }
 
-/// Card يقبل Expanded children عشان تملأ ارتفاعه بالتساوي
 class _SettingsCard extends StatelessWidget {
   final List<Widget> children;
   const _SettingsCard({required this.children});
@@ -659,6 +689,7 @@ class _HorizontalDivider extends StatelessWidget {
 class _ConfirmDialog extends StatelessWidget {
   final String title;
   final String content;
+  final String cancelLabel;
   final String confirmLabel;
   final Color confirmColor;
   final VoidCallback onConfirm;
@@ -666,6 +697,7 @@ class _ConfirmDialog extends StatelessWidget {
   const _ConfirmDialog({
     required this.title,
     required this.content,
+    required this.cancelLabel,
     required this.confirmLabel,
     required this.confirmColor,
     required this.onConfirm,
@@ -680,7 +712,7 @@ class _ConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+          child: Text(cancelLabel, style: TextStyle(color: Colors.grey[600])),
         ),
         ElevatedButton(
           onPressed: () {

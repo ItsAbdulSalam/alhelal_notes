@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+// ملفات الترجمة واللغة
+import 'l10n/app_localizations.dart';
+import 'package:notes_app/features/notes/presentaion/cubit/locale_cubit.dart';
 
 import 'package:notes_app/features/notes/data/datasource/auth_remote_datasource.dart';
 import 'package:notes_app/features/notes/data/datasource/profile_remote_datasource.dart';
@@ -29,14 +34,13 @@ void main() async {
   await dotenv.load(fileName: "assets/.env");
 
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+    url: dotenv.env['SUPABASE_URL'] ?? '',
+    publishableKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
   );
 
   await di.init(); // تهيئة الـ DI (سجّل SupabaseClient + Notes dependencies)
 
-  final client = di
-      .sl<SupabaseClient>(); // ← الحل: نجيبه من sl بدل تعريفه يدوياً
+  final client = di.sl<SupabaseClient>();
 
   // ── Auth dependencies ───────────────────────────────
   final authDataSource = AuthRemoteDataSource(client);
@@ -56,7 +60,7 @@ void main() async {
       loginUseCase: loginUseCase,
       registerUseCase: registerUseCase,
       logoutUseCase: logoutUseCase,
-      resetPasswordUseCase: resetPassword, //
+      resetPasswordUseCase: resetPassword,
       profileDataSource: profileDataSource,
       isLoggedIn: isLoggedIn,
     ),
@@ -67,7 +71,7 @@ class MyApp extends StatelessWidget {
   final LoginUseCase loginUseCase;
   final RegisterUseCase registerUseCase;
   final LogoutUseCase logoutUseCase;
-  final ResetPasswordUseCase resetPasswordUseCase; //
+  final ResetPasswordUseCase resetPasswordUseCase;
   final ProfileRemoteDataSource profileDataSource;
   final bool isLoggedIn;
 
@@ -76,7 +80,7 @@ class MyApp extends StatelessWidget {
     required this.loginUseCase,
     required this.registerUseCase,
     required this.logoutUseCase,
-    required this.resetPasswordUseCase, //
+    required this.resetPasswordUseCase,
     required this.profileDataSource,
     required this.isLoggedIn,
   });
@@ -98,37 +102,54 @@ class MyApp extends StatelessWidget {
             loginUseCase: loginUseCase,
             registerUseCase: registerUseCase,
             logoutUseCase: logoutUseCase,
-            resetPasswordUseCase: resetPasswordUseCase, //
+            resetPasswordUseCase: resetPasswordUseCase,
           ),
         ),
         BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => LocaleCubit()), // ← إضافة الـ LocaleCubit هنا
         BlocProvider(
           create: (_) => ProfileCubit(profileDataSource)..loadAvatar(),
         ),
       ],
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: 'Alhelal Notes',
-            themeMode: themeMode,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: const Color(0xFF66BB6A),
-                brightness: Brightness.light,
-              ),
-              useMaterial3: true,
-              scaffoldBackgroundColor: const Color(0xFFF5F5F5),
-            ),
-            darkTheme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: const Color(0xFF66BB6A),
-                brightness: Brightness.dark,
-              ),
-              useMaterial3: true,
-              scaffoldBackgroundColor: const Color(0xFF121212),
-            ),
-            home: isLoggedIn ? const MainPage() : const LoginPage(),
+      child: BlocBuilder<LocaleCubit, Locale>(
+        builder: (context, currentLocale) {
+          return BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'Alhelal Notes',
+
+                // ── إعدادات اللغات المربوطة ───────────
+                locale: currentLocale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+
+                // ── إعدادات الثيم ──────────────────
+                themeMode: themeMode,
+                theme: ThemeData(
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: const Color(0xFF66BB6A),
+                    brightness: Brightness.light,
+                  ),
+                  useMaterial3: true,
+                  scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+                ),
+                darkTheme: ThemeData(
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: const Color(0xFF66BB6A),
+                    brightness: Brightness.dark,
+                  ),
+                  useMaterial3: true,
+                  scaffoldBackgroundColor: const Color(0xFF121212),
+                ),
+                home: isLoggedIn ? const MainPage() : const LoginPage(),
+              );
+            },
           );
         },
       ),

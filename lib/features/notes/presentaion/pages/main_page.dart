@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:notes_app/features/notes/presentaion/pages/notes_page.dart';
 import 'package:notes_app/features/notes/presentaion/pages/search_page.dart';
 import 'package:notes_app/features/notes/presentaion/pages/settings_page.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -24,24 +25,6 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   late final Animation<double> _pageFade;
   late final Animation<Offset> _pageSlide;
 
-  static const _items = [
-    _NavItem(
-      icon: Icons.sticky_note_2_outlined,
-      activeIcon: Icons.sticky_note_2_rounded,
-      label: 'Notes',
-    ),
-    _NavItem(
-      icon: Icons.search_outlined,
-      activeIcon: Icons.search_rounded,
-      label: 'Search',
-    ),
-    _NavItem(
-      icon: Icons.settings_outlined,
-      activeIcon: Icons.settings_rounded,
-      label: 'Settings',
-    ),
-  ];
-
   final List<Widget> _pages = const [NotesPage(), SearchPage(), SettingsPage()];
 
   // ignore: unused_field
@@ -52,7 +35,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     super.initState();
 
     _controllers = List.generate(
-      _items.length,
+      3,
       (i) => AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 300),
@@ -144,8 +127,27 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final items = [
+      _NavItem(
+        icon: Icons.sticky_note_2_outlined,
+        activeIcon: Icons.sticky_note_2_rounded,
+        label: l10n.notesTab,
+      ),
+      _NavItem(
+        icon: Icons.search_outlined,
+        activeIcon: Icons.search_rounded,
+        label: l10n.searchTab,
+      ),
+      _NavItem(
+        icon: Icons.settings_outlined,
+        activeIcon: Icons.settings_rounded,
+        label: l10n.settingsTab,
+      ),
+    ];
 
     return Scaffold(
       body: AnimatedBuilder(
@@ -158,7 +160,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       ),
       bottomNavigationBar: _CustomNavBar(
         currentIndex: _currentIndex,
-        items: _items,
+        items: items,
         controllers: _controllers,
         scaleAnims: _scaleAnims,
         opacityAnims: _opacityAnims,

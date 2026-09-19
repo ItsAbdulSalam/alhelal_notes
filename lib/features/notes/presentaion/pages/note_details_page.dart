@@ -5,6 +5,7 @@ import 'package:notes_app/features/notes/domain/entities/note.dart';
 import 'package:notes_app/features/notes/presentaion/cubit/notes_cubit.dart';
 import 'package:notes_app/features/notes/presentaion/pages/edit_note_page.dart';
 import 'package:notes_app/features/notes/presentaion/widgets/note_card.dart';
+import 'package:notes_app/l10n/app_localizations.dart';
 
 class NoteDetailsPage extends StatelessWidget {
   final Note note;
@@ -16,17 +17,17 @@ class NoteDetailsPage extends StatelessWidget {
     required this.cardColor,
   });
 
-  String _formatDate(DateTime date) {
+  String _formatDate(DateTime date, AppLocalizations l10n, String locale) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     final d = DateTime(date.year, date.month, date.day);
 
-    if (d == today) return "Today, ${DateFormat('HH:mm').format(date)}";
+    if (d == today) return "${l10n.today}, ${DateFormat('HH:mm').format(date)}";
     if (d == yesterday) {
-      return "Yesterday, ${DateFormat('HH:mm').format(date)}";
+      return "${l10n.yesterday}, ${DateFormat('HH:mm').format(date)}";
     }
-    return DateFormat('MMM dd, yyyy  •  HH:mm').format(date);
+    return DateFormat('MMM dd, yyyy  •  HH:mm', locale).format(date);
   }
 
   int _colorIndex() {
@@ -36,21 +37,20 @@ class NoteDetailsPage extends StatelessWidget {
     return 0;
   }
 
-  void _confirmDelete(BuildContext context) {
+  void _confirmDelete(BuildContext context, AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Delete Note',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text(
-            'Are you sure you want to delete this note? This action cannot be undone.'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Text(
+          l10n.deleteNoteTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Text(l10n.deleteNoteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child:
-                Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+            child: Text(l10n.cancel, style: TextStyle(color: Colors.grey[600])),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -62,9 +62,10 @@ class NoteDetailsPage extends StatelessWidget {
               backgroundColor: Colors.red[400],
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -73,11 +74,12 @@ class NoteDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
     final idx = _colorIndex();
     final gradient = NoteCard.getGradient(idx);
     final isYellow = idx == 2;
-    final headerTextColor =
-        isYellow ? const Color(0xFF1A1A1A) : Colors.white;
+    final headerTextColor = isYellow ? const Color(0xFF1A1A1A) : Colors.white;
     final headerSubColor = isYellow
         ? const Color(0xFF1A1A1A).withValues(alpha: 0.6)
         : Colors.white.withValues(alpha: 0.75);
@@ -144,35 +146,44 @@ class NoteDetailsPage extends StatelessWidget {
                         Row(
                           children: [
                             IconButton(
-                              icon: Icon(Icons.arrow_back_ios_new,
-                                  color: headerTextColor, size: 20),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: headerTextColor,
+                                size: 20,
+                              ),
                               onPressed: () => Navigator.pop(context),
                             ),
                             const Spacer(),
                             IconButton(
-                              icon: Icon(Icons.edit_outlined,
-                                  color: headerTextColor, size: 22),
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                color: headerTextColor,
+                                size: 22,
+                              ),
                               onPressed: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => EditNotePage(
-                                      note: note,
-                                      cardColor: cardColor),
+                                    note: note,
+                                    cardColor: cardColor,
+                                  ),
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: Icon(Icons.delete_outline,
-                                  color: headerTextColor, size: 22),
-                              onPressed: () => _confirmDelete(context),
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: headerTextColor,
+                                size: 22,
+                              ),
+                              onPressed: () => _confirmDelete(context, l10n),
                             ),
                           ],
                         ),
 
                         // Title + timestamps
                         Padding(
-                          padding:
-                              const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -191,11 +202,14 @@ class NoteDetailsPage extends StatelessWidget {
                               // Created
                               Row(
                                 children: [
-                                  Icon(Icons.add_circle_outline,
-                                      color: headerSubColor, size: 13),
+                                  Icon(
+                                    Icons.add_circle_outline,
+                                    color: headerSubColor,
+                                    size: 13,
+                                  ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    'Created  ${_formatDate(note.createdAt)}',
+                                    '${l10n.createdOn}  ${_formatDate(note.createdAt, l10n, locale)}',
                                     style: TextStyle(
                                       color: headerSubColor,
                                       fontSize: 12,
@@ -204,21 +218,25 @@ class NoteDetailsPage extends StatelessWidget {
                                 ],
                               ),
 
-                              // Edited — يظهر فقط إن كانت الملاحظة معدّلة
+                              // Edited
                               if (note.wasEdited) ...[
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    Icon(Icons.edit_outlined,
-                                        color: headerTextColor
-                                            .withValues(alpha: 0.9),
-                                        size: 13),
+                                    Icon(
+                                      Icons.edit_outlined,
+                                      color: headerTextColor.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      size: 13,
+                                    ),
                                     const SizedBox(width: 5),
                                     Text(
-                                      'Edited  ${_formatDate(note.updatedAt)}',
+                                      '${l10n.edited}  ${_formatDate(note.updatedAt, l10n, locale)}',
                                       style: TextStyle(
-                                        color: headerTextColor
-                                            .withValues(alpha: 0.9),
+                                        color: headerTextColor.withValues(
+                                          alpha: 0.9,
+                                        ),
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -245,10 +263,9 @@ class NoteDetailsPage extends StatelessWidget {
               child: Text(
                 note.content,
                 style: TextStyle(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.85),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.85),
                   fontSize: 16,
                   height: 1.75,
                   letterSpacing: 0.1,
